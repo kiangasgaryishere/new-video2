@@ -77,7 +77,7 @@ window.render=t=>{
  for(const [a,b,...lines] of cues)if(t>=a&&t<b){g.save();g.direction='rtl';g.textAlign='center';g.font='bold 25px "Noto Sans Arabic"';
  const width=Math.min(455,Math.max(...lines.map(s=>g.measureText(s).width))+40);
  const height=lines.length*37+12;
- const top=694-height/2;
+ const top=706-height/2;
  g.fillStyle='#304d50';g.beginPath();g.moveTo(250-width/2,top+2);
  g.lineTo(249+width/2,top);g.lineTo(254+width/2,top+height-3);
  g.lineTo(250-width/2-3,top+height);g.closePath();g.fill();
