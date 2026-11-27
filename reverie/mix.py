@@ -39,6 +39,11 @@ for tm in [.46,1.1,1.79,2.48,5.83,14.54,25.95,28.77,32.24,35.4,40.7]:
     put(foley,tm,.045*brush(.26,1600,6800),-.18)
 for tm in [5.9,7.2,9.75,27.5,34.05,38.7]:
     put(foley,tm,.046*brush(.65,350,3700),.28)
+# First blink, glass harmonics, pencil folds, passing carriage and floating whale.
+for tm,hz in [(0.015,760),(.19,1190),(.37,1670),(26.02,990),(35.44,740)]:
+    put(foley,tm,note(hz,.55,.10,8),.1)
+for tm,dur,lo,hi,amp,pan in [(.03,.37,260,2000,.16,-.2),(2.65,.46,750,3600,.09,.3),(27.32,.32,1500,5900,.14,-.25),(28.52,.34,1200,4800,.10,.3),(30.25,1.65,100,1400,.17,-.35),(31.25,1.3,200,1700,.12,.45),(33.86,.8,180,1900,.10,.2)]:
+    put(foley,tm,amp*brush(dur,lo,hi),pan)
 env=gaussian_filter1d(abs(voice)[::240],14)
 duck=np.interp(np.arange(len(voice)),np.arange(len(env))*240,np.clip(1-env*13,.32,1))
 mix=.88*voice[:,None]+music*duck[:,None]+foley

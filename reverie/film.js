@@ -1,3 +1,4 @@
+import {plate} from './plates.js';
 import {hex,ellipse,sketchShape,penStroke,drawPen,figure,bike,drawPrims,wash,dab,spline,rng,handwrite} from './engine.js';
 import {LOOK,walk,stand,wave,cycle} from './poses.js';
 const screen=document.querySelector('canvas').getContext('2d');
@@ -67,8 +68,21 @@ window.render=t=>{
  for(let i=0;i<3;i++){let x=(t*27+i*24)%560,y=218-12*Math.sin(t*.8+i);line([[x-9,y-4*Math.cos(ph*7)],[x,y+2],[x+10,y-5*Math.cos(ph*7)]],1.4)}
  if(t>=27.2&&t<41){let p=rise(t,27.2,29);boat(t,280+49*Math.sin(t*.52),352-102*rise(t,33.8,36.4)+5*Math.cos(t),p*(1-rise(t,38,41)))}
  line([[40,489],[188,474],[420,490],[503,503]],1.2);cup(t);g.restore();
+ plate(g,t);
+ if(t<3.43){
+   g.save();g.fillStyle='#294c50';g.textAlign='center';g.direction='rtl';g.font='bold 36px "Noto Sans Arabic"';
+   g.fillText('با چشمِ باز خواب دیدی؟',262,558,446);g.restore();
+ }
  for(const [a,b,w] of words)if(t>=a&&t<b){handwrite(g,w,258,590,w.length>12?47:61,rise(t,a,a+.3),{font:'Caveat',weight:600,align:'center',col:hex('#305b60')})}
- for(const [a,b,...lines] of cues)if(t>=a&&t<b){g.save();g.direction='rtl';g.textAlign='center';g.font='bold 28px "Noto Naskh Arabic"';g.fillStyle=ink;g.globalAlpha=.74+.26*rise(t,a,a+.12);lines.forEach((s,i)=>g.fillText(s,248,696+i*36,440));g.restore()}
+ for(const [a,b,...lines] of cues)if(t>=a&&t<b){g.save();g.direction='rtl';g.textAlign='center';g.font='bold 25px "Noto Sans Arabic"';
+ const width=Math.min(455,Math.max(...lines.map(s=>g.measureText(s).width))+40);
+ const height=lines.length*37+12;
+ const top=694-height/2;
+ g.fillStyle='#304d50';g.beginPath();g.moveTo(250-width/2,top+2);
+ g.lineTo(249+width/2,top);g.lineTo(254+width/2,top+height-3);
+ g.lineTo(250-width/2-3,top+height);g.closePath();g.fill();
+ g.fillStyle='#fffaed';g.textBaseline='middle';
+ lines.forEach((s,i)=>g.fillText(s,250,top+height/2+(i-(lines.length-1)/2)*37,width-25));g.restore()}
  g.fillStyle=tooth;g.fillRect(0,0,540,960);
 };
 await document.fonts.load('600 40px Caveat');window.render(0);window.READY=true;
