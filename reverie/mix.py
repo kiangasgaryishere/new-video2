@@ -44,6 +44,12 @@ for tm,hz in [(0.015,760),(.19,1190),(.37,1670),(26.02,990),(35.44,740)]:
     put(foley,tm,note(hz,.55,.10,8),.1)
 for tm,dur,lo,hi,amp,pan in [(.03,.37,260,2000,.16,-.2),(2.65,.46,750,3600,.09,.3),(27.32,.32,1500,5900,.14,-.25),(28.52,.34,1200,4800,.10,.3),(30.25,1.65,100,1400,.17,-.35),(31.25,1.3,200,1700,.12,.45),(33.86,.8,180,1900,.10,.2)]:
     put(foley,tm,amp*brush(dur,lo,hi),pan)
+# Build the inward sweep under the end of the hook, then let the city breathe.
+put(foley,2.27,brush(1.26,150,2150)*.14,-.08)
+put(foley,3.42,note(146.83,.68,.065,6),.05)
+for cut in [14.12,20.62,27.28,30.18,33.84,39.5]:
+    put(foley,cut-.32,brush(.48,600,3800)*.075,-.20)
+put(foley,15.0,note(245,.15,.083,25),.16)
 env=gaussian_filter1d(abs(voice)[::240],14)
 duck=np.interp(np.arange(len(voice)),np.arange(len(env))*240,np.clip(1-env*13,.32,1))
 mix=.88*voice[:,None]+music*duck[:,None]+foley

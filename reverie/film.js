@@ -44,7 +44,7 @@ function boat(t,x,y,s){g.save();g.translate(x,y);g.rotate(.06*Math.sin(t*2));g.s
  shape([[-48,0],[45,-3],[32,12],[-33,12]],terracotta,39,1.3);line([[0,0],[-2,-69]],1.4);shape([[-5,-66],[-7,-4],[-40,-5]],'#e6c68b',71);shape([[2,-51],[3,-4],[29,-5]],'#a9c0bb',72);g.restore()}
 const cues=[
 [0,3.13,'میدونم زیاد غرق میشی','تو دنیای فکر و خیال'],[3.44,5.38,'بیا بهت یه کلمهٔ جدید یاد بدم!'],[7.01,9.75,'این کلمه حالتی از خیال‌پردازی'],[9.82,12.3,'و غرق شدن در افکار','و رؤیاهای خوشایند رو'],[12.3,14.03,'توصیف می‌کنه.'],[14.54,16.95,'Reverie یک noun یا اسم هست'],[16.95,20.08,'و امیدوارم از استفادهٔ اون','لذت ببرید!'],[20.62,23.75,'حالا چند کلمهٔ مرتبط با این حس','رو هم یاد بگیریم.'],[24.23,26.93,'خیال‌پردازی می‌شه'],[27.28,29.86,'تخیل می‌شه'],[30.18,33.6,'غرق در فکر شدن می‌شه'],[33.84,36.1,'و رؤیا می‌شه'],[36.51,39.9,'پس دفعهٔ بعد که غرق در افکار','و خیال‌های قشنگت شدی،'],[39.9,43.7,'می‌تونی از کلمهٔ زیبای Reverie','استفاده کنی!']];
-const words=[[5.82,14.1,'Reverie'],[14.54,20,'Reverie · noun'],[25.95,27.22,'Daydreaming'],[28.77,30.1,'Imagination'],[32.24,33.76,'Lost in thought'],[35.4,36.5,'Dream'],[40.7,43.25,'Reverie']];
+const words=[[5.82,14.1,'Reverie'],[25.95,27.22,'Daydreaming'],[28.77,30.1,'Imagination'],[32.24,33.76,'Lost in thought'],[35.4,36.5,'Dream'],[40.7,43.25,'Reverie']];
 const grain=document.createElement('canvas');grain.width=grain.height=160;let gc=grain.getContext('2d'),im=gc.createImageData(160,160),random=rng(88);for(let i=0;i<im.data.length;i+=4){im.data[i]=55;im.data[i+1]=40;im.data[i+2]=25;im.data[i+3]=random()*15}gc.putImageData(im,0,0);const tooth=screen.createPattern(grain,'repeat');
 window.DUR=43.8857;
 window.render=t=>{
@@ -71,7 +71,7 @@ window.render=t=>{
  plate(g,t);
  if(t<3.43){
    g.save();g.fillStyle='#294c50';g.textAlign='center';g.direction='rtl';g.font='bold 36px "Noto Sans Arabic"';
-   g.fillText('با چشمِ باز خواب دیدی؟',262,558,446);g.restore();
+   g.globalAlpha=1-rise(t,2.03,2.65);g.fillText('بازم زیاد فکر و خیال کردی؟',262,558,446);g.restore();
  }
  for(const [a,b,w] of words)if(t>=a&&t<b){handwrite(g,w,258,590,w.length>12?47:61,rise(t,a,a+.3),{font:'Caveat',weight:600,align:'center',col:hex('#305b60')})}
  for(const [a,b,...lines] of cues)if(t>=a&&t<b){g.save();g.direction='rtl';g.textAlign='center';g.font='bold 25px "Noto Sans Arabic"';

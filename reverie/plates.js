@@ -78,13 +78,55 @@ function dream(g,t){
  for(let k=0;k<5;k++)curve(g,[[-105+k*9,19],[-95+k*10,28],[-83+k*10,33]],.8);
  g.restore();cloud(g,99-t*8,449,.82);cloud(g,389+t*6,470,.89)
 }
+// The dictionary spread makes the grammatical role a physical place on the page.
+function noun(g,t){
+ sky(g,'#c4d5ca');
+ g.save();g.translate(270,364);g.rotate(-.035);
+ const left=[[-205,-91],[-141,-105],[-65,-101],[0,-78],[0,114],[-69,95],[-152,96],[-204,107]];
+ const right=left.map(([x,y])=>[-x,y]);
+ for(const side of [left,right]){
+   paint(g,side.map(([x,y])=>[x,y+9]),'#77958f',71);
+   paint(g,side,'#fff2ce',72);
+ }
+ curve(g,[[0,-78],[-3,12],[0,114]],1.4);
+ g.textAlign='center';g.fillStyle=navy;g.font='600 42px Caveat';g.fillText('Reverie',-102,-23);
+ g.font='bold 19px "Noto Sans Arabic"';g.fillText('خیال‌پردازی',-102,18);
+ curve(g,[[-168,39],[-102,35],[-42,42]],1,clamp(t*2));
+ const stamp=clamp((t-.50)/.39);
+ g.save();g.translate(96,-5-25*(1-stamp));g.rotate(-.12);g.globalAlpha=stamp;
+ stroke(g,[[-66,-33],[67,-32],[67,29],[-68,29],[-66,-33]],2.2);
+ g.fillStyle='#94583d';g.font='bold 44px Caveat';g.fillText('noun',0,12);g.restore();
+ g.font='bold 20px "Noto Sans Arabic"';g.fillStyle=navy;g.fillText('اسم',95,58);g.restore();
+}
+const spreads=[
+ {at:14.12,end:20.62,draw:noun},{at:20.62,end:27.28,draw:day},
+ {at:27.28,end:30.18,draw:imagination},{at:30.18,end:33.84,draw:thoughts},
+ {at:33.84,end:39.5,draw:dream}
+];
+function smoothstep(x){const u=clamp(x);return u*u*(3-2*u)}
+function page(g,spread,t,offset){
+ g.save();g.translate(offset,0);g.beginPath();g.rect(0,0,540,960);g.clip();
+ g.fillStyle=paper;g.fillRect(0,0,540,960);spread.draw(g,Math.max(0,t-spread.at));g.restore();
+}
 export function plate(g,t){
- let fn,start;
- if(t<3.43){fn=eye;start=0}
- else if(t>=20.62&&t<27.28){fn=day;start=20.62}
- else if(t>=27.28&&t<30.18){fn=imagination;start=27.28}
- else if(t>=30.18&&t<33.84){fn=thoughts;start=30.18}
- else if(t>=33.84&&t<39.5){fn=dream;start=33.84}
- else return;
- g.save();g.fillStyle=paper;g.fillRect(0,0,540,960);fn(g,t-start);g.restore();
+ if(t<3.65){
+   const push=smoothstep((t-2.02)/1.63),scale=Math.exp(3.18*push);
+   const cx=249+16*Math.sin(t*1.5),cy=346;
+   const x=cx+(270-cx)*push,y=cy+(378-cy)*push;
+   g.save();g.beginPath();g.rect(0,0,540,960);
+   if(push>0){
+     const radius=36*scale*smoothstep((t-2.36)/1.27);
+     g.moveTo(x+radius,y);g.ellipse(x,y,radius,radius*1.15,0,0,2*Math.PI);
+   }
+   g.clip('evenodd');g.fillStyle=paper;g.fillRect(0,0,540,960);
+   g.translate(x,y);g.scale(scale,scale);g.translate(-cx,-cy);eye(g,t);g.restore();return;
+ }
+ const duration=.72;
+ for(let i=0;i<spreads.length;i++){
+   const spread=spreads[i];
+   if(t<spread.at-duration/2||t>spread.end+duration/2)continue;
+   const entering=smoothstep((t-spread.at+duration/2)/duration);
+   const leaving=smoothstep((t-spread.end+duration/2)/duration);
+   page(g,spread,t,540*(1-entering-leaving));
+ }
 }
