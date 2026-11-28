@@ -44,6 +44,12 @@ for tm in [6.8,11.3,17.2,42.2,54.4]:
         put(foley,tm+delay,.026*np.sin(2*np.pi*(1930*t+1400*t*t))*np.sin(np.pi*t/.13)**2,-.44)
 for tm in [26.9,28.32,50.55,52.02]:
     put(foley,tm,note(850,.24,.05,16),.38)
+for tm, dur, lo, hi, level in [
+    (6.15,.63,160,1450,.13), (11.91,.45,680,4300,.13),
+    (23.39,.59,230,1900,.11), (34.23,.62,430,3100,.10),
+    (55.35,.66,380,2600,.083),
+]:
+    put(foley,tm,brush(dur,lo,hi)*level,.14)
 env=gaussian_filter1d(abs(voice)[::240],14)
 duck=np.interp(np.arange(len(voice)),np.arange(len(env))*240,np.clip(1-env*13,.32,1))
 sf.write('/tmp/halcyon-mix.wav',.88*voice[:,None]+music*duck[:,None]+foley,sr,subtype='PCM_24')

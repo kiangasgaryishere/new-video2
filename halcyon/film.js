@@ -1,3 +1,4 @@
+import {mooring, album, swing, windowRain, paperBoat} from './inserts.js';
 import {hex,ellipse,sketchShape,penStroke,drawPen,drawPrims,figure,bike,spline,wash,handwrite,rng} from './engine.js';
 import {LOOK,cycle,run,sit,wave} from './poses.js';
 const ctx=document.querySelector('canvas').getContext('2d'),paper='#f5eede',ink='#344c4c',sea='#71a9ac',red='#c66e51',gold='#dfb76e';
@@ -71,17 +72,53 @@ function opening(t){
  g.restore();
 }
 const scenes=[
- [0,opening],[4,t=>shore(t)],[9.1,t=>bicycle(t)],[15.95,t=>kite(t)],[21,t=>photo(t,.5+.22*S(t*.45))],[26.4,t=>ripple(t)],[30.65,t=>book(t)],[37.22,t=>photo(t,.25)],[40.95,t=>shore(t)],[44,t=>kite(t)],[46.97,t=>record(t)],[50.2,t=>ripple(t)],[53.5,t=>bicycle(t)],[57.55,t=>photo(t,1-ease(t/3.57))]
+ [0,opening],[4,shore],[6.45,t=>mooring(g,t)],[9.1,t=>bicycle(t)],[12.15,t=>album(g,t)],[15.95,t=>kite(t)],[21,t=>photo(t,.5+.22*S(t*.45))],[23.62,t=>swing(g,t)],[26.4,t=>ripple(t)],[30.65,t=>book(t)],[34.48,t=>windowRain(g,t)],[37.22,t=>photo(t,.25)],[40.95,t=>shore(t)],[44,t=>kite(t)],[46.97,t=>record(t)],[50.2,t=>ripple(t)],[53.5,t=>bicycle(t)],[55.35,t=>paperBoat(g,t)],[57.55,t=>photo(t,1-ease(t/3.57))]
 ];
 function drawScene(i,t,offset){g.save();g.translate(offset,0);g.beginPath();g.rect(0,0,540,960);g.clip();g.fillStyle=paper;g.fillRect(0,0,540,960);scenes[i][1](Math.max(0,t-scenes[i][0]));g.restore()}
+// reveal direction and silhouette follow the object in the incoming shot.
+const transitions=new Map([[6.45,'water'],[12.15,'print'],[23.62,'swing'],[34.48,'window']]);
+function reveal(kind,p){
+ g.beginPath();
+ if(kind==='water'){
+   const y=1090-1220*p;
+   g.moveTo(-3,960);g.lineTo(-3,y);
+   for(let x=0;x<=550;x+=5)g.lineTo(x,y+25*S(x/67+p*7)*sinFade(p));
+   g.lineTo(550,960);g.closePath();
+ }else if(kind==='print'){
+   const x=263,y=327,w=730*p,h=1410*p;
+   g.translate(x,y);g.rotate(-.15*(1-p));g.rect(-w/2,-h/2,w,h);
+   g.rotate(.15*(1-p));g.translate(-x,-y);
+ }else if(kind==='swing'){
+   g.moveTo(268,-290);g.arc(268,-290,1450,-Math.PI/2, -Math.PI/2+2*Math.PI*p);g.closePath();
+ }else{
+   const width=560*p;
+   g.rect(270-width/2-8,0,width+16,960);
+ }
+ g.clip();
+}
+const sinFade=p=>S(Math.PI*p);
+function renderPicture(t){
+ const blend=.66;
+ const incoming=scenes.findIndex(([start],i)=>i>0&&Math.abs(t-start)<blend/2);
+ if(incoming<0){
+   const index=scenes.findLastIndex(([start])=>t>=start);
+   drawScene(index,t,0);
+   return;
+ }
+ const [start]=scenes[incoming];
+ const p=ease((t-start+blend/2)/blend),kind=transitions.get(start);
+ if(kind){
+   drawScene(incoming-1,t,0);g.save();reveal(kind,p);drawScene(incoming,t,0);g.restore();
+ }else{
+   drawScene(incoming-1,t,-540*p);drawScene(incoming,t,540*(1-p));
+ }
+}
 const words=[[2.68,8.94,'Halcyon'],[9.15,15.5,'halcyon days'],[30.94,36.87,'adjective'],[42.92,44,'Peaceful'],[45.80,46.97,'Carefree'],[49,50.2,'Nostalgic'],[52.04,53.46,'Tranquility'],[57.65,60.95,'Halcyon']];
 const subs=await(await fetch('cues.json')).json();
 const grain=document.createElement('canvas');grain.width=grain.height=128;const gc=grain.getContext('2d'),im=gc.createImageData(128,128),random=rng(83);
 for(let i=0;i<im.data.length;i+=4){im.data[i]=59;im.data[i+1]=44;im.data[i+2]=32;im.data[i+3]=random()*18}gc.putImageData(im,0,0);const tooth=g.createPattern(grain,'repeat');
 window.DUR=61.231;window.render=t=>{
- g.setTransform(2,0,0,2,0,0);const blend=.66;
- for(let i=0;i<scenes.length;i++){const start=scenes[i][0],end=scenes[i+1]?.[0]??99;if(t<start-blend/2||t>end+blend/2)continue;
- const enter=i?ease((t-start+blend/2)/blend):1,exit=ease((t-end+blend/2)/blend);drawScene(i,t,540*(1-enter-exit))}
+ g.setTransform(2,0,0,2,0,0);renderPicture(t);
  if(t<2.69){g.save();g.textAlign='center';g.direction='rtl';g.fillStyle=ink;g.font='bold 33px "Noto Sans Arabic"';g.globalAlpha=1-ease((t-2.37)/.31);g.fillText('به کدوم روز برمی‌گردی؟',256,591,441);g.restore()}
  for(const [a,b,w] of words)if(t>=a&&t<b)handwrite(g,w,256,589,54,ease((t-a)/.24),{font:'Caveat',weight:600,align:'center',col:hex('#365e60')});
  for(const [a,b,...lines] of subs)if(t>=a&&t<b&&lines[0]!=='Halcyon'){
